@@ -41,6 +41,8 @@ clean:
 	@echo clean ...
 	@rm -fr $(BUILD) $(TARGET).3dsx $(TARGET).elf
 else
+include $(DEVKITARM)/3ds_rules
+
 DEPENDS := $(OFILES:.o=.d)
 $(OUTPUT).3dsx: $(OUTPUT).elf
 $(OUTPUT).elf: $(OFILES)
