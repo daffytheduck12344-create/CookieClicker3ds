@@ -17,12 +17,18 @@ jobs:
 
       - name: Build .3dsx
         run: |
-          MAKEFILE_DIR=$(dirname "$(find . -maxdepth 3 -name Makefile | head -n 1)")
-          make -C "$MAKEFILE_DIR"
+          MAIN_C=$(find . -name main.c | head -n 1)
+          /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc \
+            -g -Wall -O2 -mword-relocations -ffunction-sections \
+            -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft \
+            -I/opt/devkitpro/libctru/include -D__3DS__ \
+            -specs=3dsx.specs -L/opt/devkitpro/libctru/lib \
+            "$MAIN_C" -lcitro2d -lcitro3d -lctru -lm -o cookie_clicker_3ds.elf
+          /opt/devkitpro/tools/bin/3dsxtool cookie_clicker_3ds.elf cookie_clicker_3ds.3dsx
 
       - name: Upload .3dsx artifact
         uses: actions/upload-artifact@v4
         with:
           name: cookie_clicker_3ds
-          path: "**/*.3dsx"
+          path: cookie_clicker_3ds.3dsx
           if-no-files-found: error
