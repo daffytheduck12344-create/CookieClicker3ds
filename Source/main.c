@@ -180,7 +180,7 @@ int main(int argc, char *argv[]) {
     gfxInitDefault();
     gfxSet3D(true);
     C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
-    C2D_Init(C2D_DEFAULT_OBJECTS);
+    C2D_Init(C2D_DEFAULT_MAX_OBJECTS);
     C2D_Prepare();
 
     C3D_RenderTarget *topLeft  = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT);
