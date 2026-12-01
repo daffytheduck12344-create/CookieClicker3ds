@@ -16,10 +16,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build .3dsx
-        run: make
+        run: |
+          MAKEFILE_DIR=$(dirname "$(find . -maxdepth 3 -name Makefile | head -n 1)")
+          make -C "$MAKEFILE_DIR"
 
       - name: Upload .3dsx artifact
         uses: actions/upload-artifact@v4
         with:
           name: cookie_clicker_3ds
-          path: cookie_clicker_3ds.3dsx
+          path: "**/*.3dsx"
+          if-no-files-found: error
