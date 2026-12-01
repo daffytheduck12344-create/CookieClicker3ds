@@ -1,55 +1,20 @@
-# Nintendo 3DS Homebrew Makefile (devkitPro / libctru / citro2d)
-ifeq ($(strip $(DEVKITARM)),)
-$(error "Please set DEVKITARM in your environment.")
-endif
+.RECIPEPREFIX := >
 
-include $(DEVKITARM)/base_rules
+CC      := $(DEVKITARM)/bin/arm-none-eabi-gcc
+TOOL    := $(DEVKITPRO)/tools/bin/3dsxtool
 
-export CC  := arm-none-eabi-gcc
-export CXX := arm-none-eabi-g++
-export LD  := arm-none-eabi-gcc
+ARCH    := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
+CFLAGS  := -g -Wall -O2 -mword-relocations -ffunction-sections $(ARCH) -I$(DEVKITPRO)/libctru/include -D__3DS__
+LDFLAGS := -specs=3dsx.specs -g $(ARCH) -L$(DEVKITPRO)/libctru/lib
+LIBS    := -lcitro2d -lcitro3d -lctru -lm
 
-TARGET      := cookie_clicker_3ds
-BUILD       := build
-SOURCES     := source
-DATA        := data
-INCLUDES    := include
+all: cookie_clicker_3ds.3dsx
 
-ARCH        := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
+cookie_clicker_3ds.elf: source/main.c
+> $(CC) $(CFLAGS) $(LDFLAGS) source/main.c $(LIBS) -o $@
 
-ifneq ($(BUILD),$(notdir $(CURDIR)))
-export TOPDIR   := $(CURDIR)
-export OUTPUT   := $(CURDIR)/$(TARGET)
-export VPATH    := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
-export DEPSDIR  := $(CURDIR)/$(BUILD)
-
-CFILES          := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
-export OFILES   := $(CFILES:.c=.o)
-export INCLUDE  := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) -I$(CURDIR)/$(BUILD)
-export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib) -L$(DEVKITPRO)/libctru/lib
-export LIBS     := -lcitro2d -lcitro3d -lctru -lm
-
-export CFLAGS   := -g -Wall -O2 -mword-relocations -ffunction-sections $(ARCH) $(INCLUDE) -I$(DEVKITPRO)/libctru/include -D__3DS__
-export CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
-export ASFLAGS  := -g $(ARCH)
-export LDFLAGS  := -specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
-
-.PHONY: $(BUILD) clean all
-all: $(BUILD)
-
-$(BUILD):
-	@[ -d $@ ] || mkdir -p $@
-	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
+cookie_clicker_3ds.3dsx: cookie_clicker_3ds.elf
+> $(TOOL) $< $@
 
 clean:
-	@echo clean ...
-	@rm -fr $(BUILD) $(TARGET).3dsx $(TARGET).elf
-else
-include $(DEVKITARM)/3ds_rules
-
-DEPENDS := $(OFILES:.o=.d)
-$(OUTPUT).3dsx: $(OUTPUT).elf
-$(OUTPUT).elf: $(OFILES)
-
--include $(DEPENDS)
-endif
+> rm -f cookie_clicker_3ds.elf cookie_clicker_3ds.3dsx
