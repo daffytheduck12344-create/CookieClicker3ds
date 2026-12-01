@@ -1,4 +1,11 @@
 # Nintendo 3DS Homebrew Makefile (devkitPro / libctru / citro2d)
+ifeq ($(strip $(DEVKITARM)),)
+$(error "Please set DEVKITARM in your environment.")
+endif
+
+TOPDIR ?= $(CURDIR)
+include $(DEVKITARM)/3ds_rules
+
 TARGET      := cookie_clicker_3ds
 BUILD       := build
 SOURCES     := source
@@ -41,7 +48,7 @@ clean:
 	@echo clean ...
 	@rm -fr $(BUILD) $(TARGET).3dsx $(TARGET).elf
 else
-include $(DEVKITARM)/3ds_rules
+LD := $(CC)
 
 DEPENDS := $(OFILES:.o=.d)
 $(OUTPUT).3dsx: $(OUTPUT).elf
